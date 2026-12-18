@@ -1,6 +1,6 @@
 // Imágenes para redes de cada página: /og/<nombre>.png. Las de los juegos salen de su Markdown.
 import type { APIRoute, GetStaticPaths } from 'astro';
-import { persona } from '../../config';
+import { persona, sitio } from '../../config';
 import { juegosOrdenados } from '../../lib/juegos';
 import { imagenOg, type DatosOg } from '../../lib/og';
 
@@ -12,7 +12,7 @@ export const getStaticPaths = (async () => {
     inicio: { antetitulo: `${persona.puesto} · ${persona.ciudad}`, titulo: persona.nombre, subtitulo: lema },
     proyectos: { antetitulo: 'Portafolio', titulo: 'Proyectos', subtitulo: lema },
     'sobre-mi': { antetitulo: 'Sobre mí', titulo: persona.nombre, subtitulo: 'Desarrollador de software desde 2015' },
-    juegos: { antetitulo: 'landrews', titulo: 'Juegos', subtitulo: 'Juegos independientes para celular, PC y navegador' },
+    juegos: { antetitulo: sitio.nombre, titulo: 'Juegos', subtitulo: 'Juegos independientes para celular, PC y navegador' },
   };
 
   for (const juego of await juegosOrdenados()) {

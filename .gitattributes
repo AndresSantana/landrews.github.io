@@ -1,0 +1,6 @@
+# Saltos de línea LF en todos los sistemas, igual que en el repositorio.
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.ico binary
+*.woff2 binary

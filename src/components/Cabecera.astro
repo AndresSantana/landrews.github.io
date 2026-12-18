@@ -1,5 +1,6 @@
 ---
-import { disponibleParaProyectos, persona, sitio } from '../config';
+import { disponibleParaProyectos, persona, sitio, urlApoyo } from '../config';
+import Icono from './Icono.astro';
 import Logo from './Logo.astro';
 
 interface Props {
@@ -38,6 +39,16 @@ const accion = disponibleParaProyectos
         }
       </ul>
     </nav>
-    <a class="boton boton--secundario boton--chico cabecera__accion" href={accion.href}>{accion.texto}</a>
+    <div class="cabecera__acciones">
+      {
+        urlApoyo && (
+          <a class="boton boton--cafe boton--chico cabecera__cafe" href={urlApoyo}>
+            <Icono nombre="cafe" />
+            <span>Invítame un café</span>
+          </a>
+        )
+      }
+      <a class="boton boton--secundario boton--chico" href={accion.href}>{accion.texto}</a>
+    </div>
   </div>
 </header>

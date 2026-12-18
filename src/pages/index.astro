@@ -1,19 +1,27 @@
 ---
-import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import TarjetaProyecto from '../components/TarjetaProyecto.astro';
 import TarjetaJuego from '../components/TarjetaJuego.astro';
-import Orbitas from '../components/Orbitas.astro';
 import Icono, { type NombreIcono } from '../components/Icono.astro';
-import { disponibleParaProyectos, persona, sitio } from '../config';
-import { destinoDe, periodo, proyectosOrdenados, simboloDe } from '../lib/proyectos';
+import { disponibleParaProyectos, persona, sitio, urlApoyo } from '../config';
+import { proyectosOrdenados } from '../lib/proyectos';
 import { juegosOrdenados } from '../lib/juegos';
+import { trayectoria } from '../lib/trayectoria';
 
 const proyectos = await proyectosOrdenados();
 const destacados = proyectos.filter((p) => p.data.destacado);
 const juegos = await juegosOrdenados();
-// Lo más reciente, a la vista desde la primera pantalla.
-const recientes = proyectos.slice(0, 4);
+// Tus empleos de desarrollo, a la vista desde la primera pantalla.
+const empleos = trayectoria.filter((t) => t.enPortada);
+const inicioLaboral = empleos.at(-1)?.fecha.slice(0, 4);
+// Numeración de las secciones; se recorre sola si todavía no hay juegos.
+const conJuegos = juegos.length > 0;
+const numero = {
+  portafolio: '01',
+  juegos: '02',
+  herramientas: conJuegos ? '03' : '02',
+  contacto: conJuegos ? '04' : '03',
+};
 const primerAnio = Math.min(...proyectos.map((p) => p.data.anio));
 
 const herramientas: { icono: NombreIcono; titulo: string; texto: string; etiquetas: string[] }[] = [
@@ -44,8 +52,7 @@ const herramientas: { icono: NombreIcono; titulo: string; texto: string; etiquet
   ruta="/"
   imagenOg="/og/inicio.png"
 >
-  <section class="con-orbitas" aria-labelledby="titulo-portada">
-    <Orbitas class="orbitas" />
+  <section aria-labelledby="titulo-portada">
     <div class="contenedor portada">
       <div class="portada__rejilla">
         <div>
@@ -66,7 +73,7 @@ const herramientas: { icono: NombreIcono; titulo: string; texto: string; etiquet
           <p class="bajada">Construyo sistemas web y videojuegos.</p>
           <p class="entrada">
             Desarrollo software desde {primerAnio}. Aquí está mi trabajo: proyectos para clientes, proyectos propios y
-            los juegos que publico como <strong>landrews</strong>.
+            los juegos que publico como <strong>{sitio.nombre}</strong>.
           </p>
           <div class="acciones">
             <a class="boton boton--primario" href="/proyectos/">
@@ -80,37 +87,27 @@ const herramientas: { icono: NombreIcono; titulo: string; texto: string; etiquet
           </div>
         </div>
 
-        <aside class="vitrina" aria-labelledby="titulo-recientes">
+        <aside class="vitrina" aria-labelledby="titulo-experiencia">
           <div class="vitrina__encabezado">
-            <h2 id="titulo-recientes">Trabajo reciente</h2>
-            <span>{primerAnio} – hoy</span>
+            <span aria-hidden="true">Periodo</span>
+            <h2 id="titulo-experiencia">Experiencia</h2>
+            <span>{inicioLaboral} – hoy</span>
           </div>
-          <ul class="vitrina__lista">
+          <ol class="vitrina__lista">
             {
-              recientes.map((p) => (
+              empleos.map((e) => (
                 <li>
-                  <a href={destinoDe(p)}>
-                    {p.data.icono ? (
-                      <Image class="vitrina__miniatura" src={p.data.icono} alt="" width={48} height={48} densities={[1, 2]} />
-                    ) : (
-                      <span class:list={['vitrina__miniatura', p.data.tono && `tono-${p.data.tono}`]}>
-                        <Icono nombre={simboloDe(p)} />
-                      </span>
-                    )}
-                    <span>
-                      <strong>{p.data.titulo}</strong>
-                      <span>
-                        {p.data.categoria} · {periodo(p)}
-                      </span>
-                    </span>
-                    <Icono nombre={destinoDe(p).startsWith('/') ? 'flecha' : 'externo'} />
-                  </a>
+                  <time>{e.fecha}</time>
+                  <span>
+                    <strong>{e.cargo}</strong>
+                    <span>{e.empresa}</span>
+                  </span>
                 </li>
               ))
             }
-          </ul>
-          <a class="vitrina__pie" href="/proyectos/">
-            Ver los {proyectos.length} proyectos
+          </ol>
+          <a class="vitrina__pie" href="/sobre-mi/#titulo-trayectoria">
+            Ver trayectoria completa
             <Icono nombre="flecha" />
           </a>
         </aside>
@@ -122,7 +119,7 @@ const herramientas: { icono: NombreIcono; titulo: string; texto: string; etiquet
     <div class="contenedor">
       <div class="seccion__encabezado">
         <div>
-          <p class="etiqueta">Portafolio</p>
+          <p class="etiqueta">{numero.portafolio} / Portafolio</p>
           <h2 id="titulo-destacados">Trabajo seleccionado</h2>
         </div>
         <a class="enlace-flecha" href="/proyectos/">
@@ -131,7 +128,7 @@ const herramientas: { icono: NombreIcono; titulo: string; texto: string; etiquet
         </a>
       </div>
       <div class="rejilla">
-        {destacados.map((p, i) => <TarjetaProyecto proyecto={p} ancho={i === 0} />)}
+        {destacados.map((p) => <TarjetaProyecto proyecto={p} />)}
       </div>
     </div>
   </section>
@@ -142,7 +139,7 @@ const herramientas: { icono: NombreIcono; titulo: string; texto: string; etiquet
         <div class="contenedor">
           <div class="seccion__encabezado">
             <div>
-              <p class="etiqueta">landrews</p>
+              <p class="etiqueta">{numero.juegos} / Juegos</p>
               <h2 id="titulo-juegos">Mis juegos</h2>
               <p>Proyectos independientes, de la idea a la tienda.</p>
             </div>
@@ -158,6 +155,17 @@ const herramientas: { icono: NombreIcono; titulo: string; texto: string; etiquet
               <TarjetaJuego juego={j} />
             ))}
           </div>
+          {urlApoyo && (
+            <div class="apoyo-linea">
+              <p>
+                <strong>¿Te gustan mis juegos?</strong> Los hago por mi cuenta; un café me ayuda a terminar el siguiente.
+              </p>
+              <a class="boton boton--cafe" href={urlApoyo}>
+                <Icono nombre="cafe" />
+                Invítame un café
+              </a>
+            </div>
+          )}
         </div>
       </section>
     )
@@ -167,7 +175,7 @@ const herramientas: { icono: NombreIcono; titulo: string; texto: string; etiquet
     <div class="contenedor">
       <div class="seccion__encabezado">
         <div>
-          <p class="etiqueta">Herramientas</p>
+          <p class="etiqueta">{numero.herramientas} / Herramientas</p>
           <h2 id="titulo-herramientas">Con qué trabajo</h2>
         </div>
         <a class="enlace-flecha" href="/sobre-mi/">
@@ -199,7 +207,7 @@ const herramientas: { icono: NombreIcono; titulo: string; texto: string; etiquet
   <section class="seccion seccion--alt" aria-labelledby="titulo-contacto">
     <div class="contenedor">
       <div class="llamada">
-        <p class="etiqueta">Contacto</p>
+        <p class="etiqueta">{numero.contacto} / Contacto</p>
         <h2 id="titulo-contacto">¿Hablamos?</h2>
         <p>Escríbeme sobre un proyecto, una vacante o cualquier cosa que veas en este sitio.</p>
         <div class="acciones">
