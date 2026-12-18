@@ -53,6 +53,7 @@ const fecha = politica.data.actualizada.toLocaleDateString('es-MX', {
   migas={migas}
   migasPropias
 >
+  <div class="franja">
   <div class="contenedor encabezado-pagina">
     <Migas migas={migas} />
     <p class="etiqueta">{titulo}</p>
@@ -60,6 +61,7 @@ const fecha = politica.data.actualizada.toLocaleDateString('es-MX', {
     <p class="entrada">
       Actualizada el <time datetime={politica.data.actualizada.toISOString().slice(0, 10)}>{fecha}</time>.
     </p>
+  </div>
   </div>
   <div class="contenedor prosa relleno-final">
     <Content />

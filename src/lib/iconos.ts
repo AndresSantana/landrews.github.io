@@ -30,6 +30,17 @@ export const trazos = {
   escritorio: '<rect x="2.75" y="4" width="18.5" height="12.5" rx="2"/><path d="M8.5 20h7M12 16.5V20"/>',
   reproducir: '<circle cx="12" cy="12" r="8.75"/><path d="m10 8.75 5 3.25-5 3.25z"/>',
   cafe: '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5c-.6.8-.6 1.7 0 2.5M12 3.5c-.6.8-.6 1.7 0 2.5"/>',
+  usuarios:
+    '<circle cx="9" cy="8" r="3.5"/><path d="M2.75 20v-1.5a4.5 4.5 0 0 1 4.5-4.5h3.5a4.5 4.5 0 0 1 4.5 4.5V20"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18.25 14.2a4.5 4.5 0 0 1 3 4.3V20"/>',
+  bomba:
+    '<circle cx="10.5" cy="13.5" r="7"/><path d="m15.5 8.5 2.5-2.5"/><path d="M18 6c.6-1.4 1.8-2.2 3.25-2.25"/><path d="M8 11a3 3 0 0 1 2.5-1.5"/>',
+  mapa: '<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5"/><path d="M15 6.5V20"/>',
+  viento:
+    '<path d="M3 8h10.5a2.5 2.5 0 1 0-2.5-2.5"/><path d="M3 12h15a2.5 2.5 0 1 1-2.5 2.5"/><path d="M3 16h7.5a2.5 2.5 0 1 1-2.5 2.5"/>',
+  idioma:
+    '<path d="M3 5.5h9"/><path d="M7.5 3.5v2"/><path d="M10 5.5c-.6 3.6-3 6.5-6.5 8"/><path d="M5.5 8.5c1 2 2.7 3.6 4.75 4.75"/><path d="m12.5 20.5 4.25-10 4.25 10"/><path d="M14 17h5.5"/>',
+  patita:
+    '<ellipse cx="6" cy="10" rx="1.75" ry="2.25"/><ellipse cx="9.75" cy="5.75" rx="1.75" ry="2.25"/><ellipse cx="14.25" cy="5.75" rx="1.75" ry="2.25"/><ellipse cx="18" cy="10" rx="1.75" ry="2.25"/><path d="M12 11.5c-2.6 0-5.5 3.3-5.5 5.75 0 1.6 1.2 2.5 2.6 2.5 1.2 0 1.9-.6 2.9-.6s1.7.6 2.9.6c1.4 0 2.6-.9 2.6-2.5 0-2.45-2.9-5.75-5.5-5.75z"/>',
 } as const;
 
 export type NombreIcono = keyof typeof trazos;

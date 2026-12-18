@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import Orbitas from '../components/Orbitas.astro';
 import Icono from '../components/Icono.astro';
 ---
 
@@ -10,12 +9,11 @@ import Icono from '../components/Icono.astro';
   ruta="/404/"
   indexar={false}
 >
-  <section class="con-orbitas" aria-labelledby="titulo-404">
-    <Orbitas class="orbitas" />
+  <section aria-labelledby="titulo-404">
     <div class="contenedor error">
       <p class="error__codigo" aria-hidden="true">404</p>
-      <h1 id="titulo-404">Esta página salió de órbita.</h1>
-      <p class="entrada">La dirección no existe o cambió de lugar.</p>
+      <h1 id="titulo-404">Esta página no existe.</h1>
+      <p class="entrada">Puede que la dirección esté mal escrita o que la página haya cambiado de lugar.</p>
       <div class="acciones">
         <a class="boton boton--primario" href="/">
           Ir a la portada

@@ -1,10 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
-import Orbitas from '../components/Orbitas.astro';
 import Migas from '../components/Migas.astro';
 import Icono from '../components/Icono.astro';
-import { persona, sitio } from '../config';
+import { persona, sitio, urlApoyo } from '../config';
 import { ids, urlAbsoluta, type Miga } from '../lib/jsonld';
+import { formacion, trayectoria } from '../lib/trayectoria';
 
 const ruta = '/sobre-mi/';
 const migas: Miga[] = [
@@ -28,56 +28,22 @@ const iniciales = persona.nombre
   .map((p) => p[0])
   .join('');
 
-// Solo hechos comprobables, del más reciente al más antiguo.
-const trayectoria = [
-  {
-    fecha: '2026',
-    titulo: 'landrews.com.mx',
-    texto: 'Este sitio y su pipeline de CI/CD en GitHub Actions.',
-  },
-  {
-    fecha: '2026',
-    titulo: 'Órbita',
-    texto: 'Primer juego propio para Android, publicado con el nombre landrews.',
-  },
-  {
-    fecha: '2016',
-    titulo: 'Mi Buen Comer',
-    texto: 'App Android en Xamarin y sitio web en ASP.NET con SQL Server.',
-  },
-  {
-    fecha: '2015',
-    titulo: 'Interlinces UVM',
-    texto: 'Aplicación web en ASP.NET y SQL Server para torneos deportivos.',
-  },
-  {
-    fecha: '2014',
-    titulo: 'Linux Administrator',
-    texto: 'Certificación de Open Intelligence.',
-  },
-  {
-    fecha: '2011 – 2015',
-    titulo: 'UPIICSA, Instituto Politécnico Nacional',
-    texto: 'Formación profesional.',
-  },
-];
-
-// Cada área con el proyecto donde se puede comprobar.
+// Cada área con el lugar donde se puede comprobar.
 const areas = [
   {
     titulo: 'Desarrollo .NET',
-    texto: 'C# y ASP.NET para sistemas web a la medida.',
-    evidencia: 'Mi Buen Comer · Interlinces UVM',
+    texto: 'C#, ASP.NET Core y Angular para sistemas web a la medida.',
+    evidencia: 'Órgano de Administración Judicial · TV Azteca · Arrakis Solutions',
   },
   {
     titulo: 'Datos y búsqueda',
-    texto: 'SQL Server, MySQL y Elasticsearch.',
-    evidencia: 'SQL Server en Mi Buen Comer e Interlinces UVM',
+    texto: 'SQL Server, MySQL, MongoDB y Elasticsearch.',
+    evidencia: 'Órgano de Administración Judicial · TV Azteca',
   },
   {
     titulo: 'DevOps y CI/CD',
-    texto: 'Pipelines de compilación, validación y despliegue.',
-    evidencia: 'El pipeline público de este sitio',
+    texto: 'Azure DevOps, GitLab y Docker; despliegues en IIS y Windows Server.',
+    evidencia: 'Órgano de Administración Judicial · TV Azteca',
   },
   {
     titulo: 'Android',
@@ -89,7 +55,7 @@ const areas = [
 
 <Base
   titulo={`Sobre ${persona.nombre}`}
-  descripcion={`${persona.nombre}, desarrollador de software en la ${persona.ciudad}: .NET, SQL Server, MySQL, Elasticsearch y CI/CD. Formación en UPIICSA del IPN.`}
+  descripcion={`Trayectoria de ${persona.nombre}, desarrollador .NET en la ${persona.ciudad}: Órgano de Administración Judicial, TV Azteca y Arrakis Solutions.`}
   ruta={ruta}
   imagenOg="/og/sobre-mi.png"
   tipoOg="profile"
@@ -97,13 +63,12 @@ const areas = [
   migasPropias
   jsonLd={[perfil]}
 >
-  <section class="con-orbitas" aria-labelledby="titulo-sobre-mi">
-    <Orbitas class="orbitas" />
+  <section class="franja" aria-labelledby="titulo-sobre-mi">
     <div class="contenedor encabezado-pagina">
       <Migas migas={migas} />
       <p class="etiqueta">Sobre mí</p>
       <h1 id="titulo-sobre-mi">{persona.nombre}</h1>
-      <p class="entrada">Desarrollo software desde 2015: sistemas web, bases de datos, búsqueda y automatización.</p>
+      <p class="entrada">Desarrollo software desde 2015: sistemas web, bases de datos y videojuegos.</p>
     </div>
   </section>
 
@@ -135,18 +100,25 @@ const areas = [
             Alias {persona.alias}
           </li>
         </ul>
+        {
+          urlApoyo && (
+            <a class="boton boton--cafe boton--chico tarjeta-perfil__cafe" href={urlApoyo}>
+              <Icono nombre="cafe" />
+              Invítame un café
+            </a>
+          )
+        }
       </aside>
 
       <div class="prosa">
         <p class="entrada">
-          Soy desarrollador de software en la {persona.ciudad}. Trabajo sobre todo con .NET y bases de datos SQL Server y
-          MySQL, implemento búsqueda con Elasticsearch y automatizo la compilación y el despliegue de proyectos con
-          pipelines de CI/CD.
+          Soy desarrollador .NET en la {persona.ciudad}. Hoy soy Subdirector de Área en el Órgano de Administración
+          Judicial, donde coordino un equipo de desarrollo y construyo sistemas de gestión judicial con .NET y Angular.
         </p>
         <p>
-          Estudié en la UPIICSA del Instituto Politécnico Nacional. Mis primeros proyectos, en 2015 y 2016, fueron
-          sistemas web en ASP.NET con SQL Server y una app Android en Xamarin. Bajo el nombre <strong>landrews</strong>{' '}
-          publico mis propios juegos; el primero es <a href="/orbita/">Órbita</a>.
+          Estudié en la UPIICSA del Instituto Politécnico Nacional. Empecé en 2015 en Arrakis Solutions con ASP.NET,
+          SQL Server y Xamarin; después, en TV Azteca, trabajé con microservicios, Angular y Elasticsearch. Bajo el
+          nombre <strong>{sitio.nombre}</strong> publico mis propios juegos; el primero es <a href="/orbita/">Órbita</a>.
         </p>
 
         <h2 id="titulo-areas">Con qué trabajo</h2>
@@ -166,6 +138,29 @@ const areas = [
         <ol class="linea-tiempo" aria-labelledby="titulo-trayectoria">
           {
             trayectoria.map((t) => (
+              <li>
+                <time>{t.fecha}</time>
+                <div>
+                  <h3>{t.cargo}</h3>
+                  <p class="linea-tiempo__lugar">{t.empresa}</p>
+                  <p>{t.texto}</p>
+                  {t.tecnologias.length > 0 && (
+                    <ul class="chips" aria-label={`Tecnologías en ${t.empresa}`}>
+                      {t.tecnologias.map((x) => (
+                        <li>{x}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+
+        <h2 id="titulo-formacion">Formación</h2>
+        <ol class="linea-tiempo" aria-labelledby="titulo-formacion">
+          {
+            formacion.map((t) => (
               <li>
                 <time>{t.fecha}</time>
                 <div>

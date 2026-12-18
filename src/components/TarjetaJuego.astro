@@ -1,7 +1,6 @@
 ---
 // Banda de un juego con sus colores, para la portada y /juegos/.
 import { Image } from 'astro:assets';
-import Orbitas from './Orbitas.astro';
 import Icono from './Icono.astro';
 import { estados, rutaJuego, sistemas, type Juego } from '../lib/juegos';
 
@@ -17,7 +16,6 @@ const Titulo = nivel;
 ---
 
 <article class={`banda-juego tema-${juego.id}`}>
-  <Orbitas class="banda-juego__anillos" satelites={false} />
   {icono && <Image src={icono} alt="" width={120} height={120} densities={[1, 2]} />}
   <div>
     <p class="etiqueta">{estado ? `${categoria} · ${estado}` : categoria}</p>

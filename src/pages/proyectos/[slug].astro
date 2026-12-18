@@ -6,7 +6,6 @@ import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Migas from '../../components/Migas.astro';
-import Orbitas from '../../components/Orbitas.astro';
 import { periodo, type Proyecto } from '../../lib/proyectos';
 import { ids, urlAbsoluta, type Miga } from '../../lib/jsonld';
 
@@ -53,8 +52,7 @@ const obra = {
   jsonLd={[obra]}
 >
   <article>
-    <header class="con-orbitas">
-      <Orbitas class="orbitas" />
+    <header class="franja">
       <div class="contenedor encabezado-pagina">
         <Migas migas={migas} />
         <p class="etiqueta">{categoria} · {periodo(proyecto)}</p>

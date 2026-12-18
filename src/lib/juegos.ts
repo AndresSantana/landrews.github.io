@@ -1,5 +1,6 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { sitio } from '../config';
 import type { NombreIcono } from './iconos';
 import { proyectosOrdenados, type Proyecto } from './proyectos';
 
@@ -64,9 +65,11 @@ export function accion(tipo: TipoPlataforma, estado: Estado): string {
   return plataformas[tipo].accion;
 }
 
-/** Sistemas en los que se juega, sin repetir: "Android, PC y Navegador". */
+/** Sistemas en los que se juega, sin repetir: "Android, PC y Navegador". Si se nombra Windows, Mac o Linux, sobra "PC". */
 export function sistemas(j: Juego): string[] {
-  return [...new Set(j.data.juego.plataformas.map((p) => plataformas[p.tipo].sistema))];
+  const todos = new Set(j.data.juego.plataformas.map((p) => plataformas[p.tipo].sistema));
+  if (['Windows', 'Mac', 'Linux'].some((s) => todos.has(s))) todos.delete('PC');
+  return [...todos];
 }
 
 export function precioTexto(j: Juego): string | undefined {
@@ -93,7 +96,7 @@ export async function privacidadDe(j: Juego): Promise<string | undefined> {
   return politicasEscritas().includes(j.id) ? `${rutaJuego(j)}privacidad/` : undefined;
 }
 
-/** Colores por juego como clases .tema-<archivo>. Sin tema, el juego usa los colores de Órbita. */
+/** Colores por juego como clases .tema-<archivo>. Sin tema, el juego usa los colores del sitio. */
 export function temasCss(juegos: Juego[]): string {
   return juegos
     .filter((j) => j.data.juego.tema)
@@ -106,7 +109,10 @@ export function temasCss(juegos: Juego[]): string {
 
 const minuscula = (t: string) => t[0].toLowerCase() + t.slice(1);
 
-/** Título para buscadores: la versión más completa que quepa en 59 caracteres (más " · landrews"). */
+// Google muestra unos 70 caracteres; el resto queda para el sufijo " · <nombre del sitio>".
+const LARGO_TITULO = 70 - ` · ${sitio.nombre}`.length;
+
+/** Título para buscadores: la versión más completa que quepa junto con el sufijo del sitio. */
 export function tituloSeo(j: Juego): string {
   const { titulo, categoria } = j.data;
   const { subtitulo } = j.data.juego;
@@ -116,12 +122,12 @@ export function tituloSeo(j: Juego): string {
     subtitulo && `${titulo}: ${subtitulo}`,
     titulo,
   ].filter((t): t is string => Boolean(t));
-  return opciones.find((t) => t.length <= 59) ?? titulo;
+  return opciones.find((t) => t.length <= LARGO_TITULO) ?? titulo;
 }
 
 /** Descripción para buscadores: la declarada, o el resumen completado si queda corto. */
 export function descripcionSeo(j: Juego): string {
   if (j.data.descripcionSeo) return j.data.descripcionSeo;
   const { resumen } = j.data;
-  return resumen.length >= 70 ? resumen : `${resumen} Un juego de landrews para ${sistemas(j).join(', ')}.`;
+  return resumen.length >= 70 ? resumen : `${resumen} Un juego de ${sitio.nombre} para ${sistemas(j).join(', ')}.`;
 }

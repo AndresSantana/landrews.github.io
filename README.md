@@ -1,6 +1,6 @@
 # landrews.com.mx
 
-Sitio y portafolio de Luis Andres Santana Reyes, y casa de los juegos de landrews.
+Sitio y portafolio de Luis Andres Santana Reyes, y casa de los juegos de L_Andrew_S.
 Se genera con [Astro](https://astro.build) como HTML estático y se publica en GitHub Pages con GitHub Actions.
 
 Este repositorio es la única fuente del sitio: aquí se editan las páginas, los juegos y sus políticas de privacidad.
@@ -42,7 +42,7 @@ casoDeEstudio: true      # genera /proyectos/<slug>/ con el texto del cuerpo
 
 Un juego es un proyecto con la sección `juego:`. Con solo crear `src/content/proyectos/<juego>.md` y su ícono, el sitio genera:
 
-- su página en `/<juego>/`, con los colores de su `tema`;
+- su página en `/<juego>/`, con los colores de su `tema` (o los del sitio si no tiene);
 - un botón por cada plataforma con enlace, en el orden del archivo;
 - su lugar en `/juegos/`, en la portada y en Proyectos;
 - sus datos estructurados `VideoGame` para Google y su imagen para redes (`/og/<juego>.png`).
@@ -79,11 +79,11 @@ juego:
       titulo: Niveles
       texto: Una frase.
   resumenPrivacidad: Una o dos frases sobre los datos que usa.
-  tema:
-    fondo: #0b1026
-    fondo2: #1b1446
-    acento: #3df5ff                             # claro: el texto de los botones es oscuro
-    acento2: #ffd34d
+  tema:                                         # colores del juego, entre comillas
+    fondo: '#0b1026'                            # fondo y fondo2 oscuros: el texto encima es blanco
+    fondo2: '#1b1446'
+    acento: '#3df5ff'                           # claro: el texto de los botones es oscuro
+    acento2: '#ffd34d'
 ---
 
 Texto libre sobre el juego (opcional). Aparece en la sección "Sobre el juego".
@@ -117,10 +117,11 @@ Viven en `public/` y se copian tal cual. `scripts/verificar-sitio.mjs` hace fall
 
 ## Diseño
 
-- **Estilos:** `src/styles/global.css` concentra colores, tipografía y componentes. Los colores están como variables al inicio del archivo.
-- **Tipografía:** Geist y Geist Mono (licencia OFL). Astro las descarga al compilar y las sirve desde el propio sitio, sin peticiones a Google Fonts.
+- **Estilo «Técnico»:** grafito neutro, un solo acento ámbar (`#ffb224`), esquinas rectas y rejillas con bordes compartidos. `src/styles/global.css` concentra colores, tipografía y componentes; los colores están como variables al inicio del archivo.
+- **Marca:** L_Andrew_S, escrito siempre así, con mayúsculas y guiones bajos. El logo es «L_» en Geist Mono sobre un cuadro ámbar. Está en `src/components/Logo.astro`, en el favicon y en las imágenes para redes.
+- **Tipografía:** Geist para textos y Geist Mono para etiquetas, menús y datos (licencia OFL). Ningún estilo cambia mayúsculas o minúsculas: el texto se ve tal como está escrito. Astro las descarga al compilar y las sirve desde el propio sitio, sin peticiones a Google Fonts.
 - **Portadas de proyectos:** una captura de 1280×800 en WebP dentro de `src/assets/proyectos/`, referida con `portada:` en el Markdown del proyecto. Sin captura, la tarjeta muestra un ícono según la categoría; `tono:` (cian, ambar, verde o violeta) cambia su color.
-- **Colores de cada juego:** `tema:` en su Markdown. Sin tema, usa los de Órbita.
+- **Colores de cada juego:** `tema:` en su Markdown. Solo se usan en su página y su tarjeta; el resto del sitio conserva su estilo. Sin tema, usa los del sitio.
 
 ## Imágenes
 

@@ -6,7 +6,7 @@ categoria: Juego para Android
 tipo: producto
 rol: Diseño, desarrollo y publicación
 icono: ../../assets/orbita-icono.png
-descripcionSeo: Un toque para saltar de órbita. Esquiva asteroides, completa niveles y supera tu récord en el modo infinito. Juego para Android de landrews.
+descripcionSeo: Un toque para saltar de órbita. Esquiva asteroides, completa niveles y supera tu récord en el modo infinito. Juego para Android de L_Andrew_S.
 juego:
   subtitulo: Salto espacial
   nombreTienda: 'Órbita: Salto espacial'

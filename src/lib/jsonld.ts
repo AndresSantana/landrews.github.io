@@ -1,7 +1,7 @@
 import { persona, sitio } from '../config';
 
 // Datos estructurados (schema.org). Cada página publica el grafo base
-// (tú, landrews y el sitio) más los nodos propios de la página.
+// (tú, tu marca y el sitio) más los nodos propios de la página.
 
 export type NodoJsonLd = Record<string, unknown>;
 export type Miga = { nombre: string; ruta: string };
@@ -28,6 +28,8 @@ export function grafoBase(): NodoJsonLd[] {
         addressLocality: persona.ciudad,
         addressCountry: persona.pais,
       },
+      worksFor: { '@type': 'Organization', name: persona.empleo.organizacion },
+      hasOccupation: { '@type': 'Occupation', name: persona.empleo.cargo },
       alumniOf: { '@type': 'CollegeOrUniversity', name: persona.escuela },
       knowsAbout: [...persona.temas],
       sameAs: Object.values(persona.perfiles),
@@ -36,6 +38,7 @@ export function grafoBase(): NodoJsonLd[] {
       '@type': 'Organization',
       '@id': ids.organizacion,
       name: sitio.nombre,
+      alternateName: sitio.nombreAnterior,
       url: urlAbsoluta('/'),
       logo: urlAbsoluta('/img/landrews-512.png'),
       email: sitio.correo,
@@ -46,7 +49,7 @@ export function grafoBase(): NodoJsonLd[] {
       '@id': ids.sitio,
       url: urlAbsoluta('/'),
       name: sitio.nombre,
-      alternateName: 'landrews.com.mx',
+      alternateName: ['landrews.com.mx', sitio.nombreAnterior],
       inLanguage: sitio.idioma,
       publisher: { '@id': ids.organizacion },
     },

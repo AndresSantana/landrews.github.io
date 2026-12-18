@@ -6,7 +6,6 @@ import { Image, getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Migas from '../../components/Migas.astro';
-import Orbitas from '../../components/Orbitas.astro';
 import Icono from '../../components/Icono.astro';
 import { sitio, urlApoyo } from '../../config';
 import { ids, urlAbsoluta, type Miga } from '../../lib/jsonld';
@@ -19,6 +18,7 @@ import {
   precioTexto,
   privacidadDe,
   rutaJuego,
+  sistemas,
   tituloSeo,
   type Juego,
 } from '../../lib/juegos';
@@ -44,7 +44,8 @@ const estado = estados[datos.estado];
 const precio = precioTexto(juego);
 const conEnlace = datos.plataformas.filter((p) => p.url);
 
-// Sistemas sin repetir (Steam e itch.io son los dos "PC").
+// Sistemas sin repetir (Steam e itch.io son los dos "PC"; si se nombra Windows, Mac o Linux, sobra "PC").
+const nombresSistema = sistemas(juego);
 const sistemasLista = [
   ...new Map(
     datos.plataformas.map((p) => [
@@ -52,7 +53,7 @@ const sistemasLista = [
       { ...plataformas[p.tipo], proximamente: !p.url && p.proximamente },
     ]),
   ).values(),
-];
+].filter((s) => nombresSistema.includes(s.sistema));
 
 const migas: Miga[] = [
   { nombre: 'Inicio', ruta: '/' },
@@ -102,8 +103,6 @@ const videojuego = {
 >
   <div class={`tema-${juego.id}`}>
     <section class="producto" aria-labelledby="titulo-juego">
-      <div class="producto__estrellas" aria-hidden="true"></div>
-      <Orbitas class="producto__anillos" />
       <div class="contenedor">
         <Migas migas={migas} />
         <div class="producto__fila">
@@ -225,7 +224,8 @@ const videojuego = {
     }
 
     <section class="seccion seccion--alt" aria-label="Privacidad, soporte y apoyo">
-      <div class="contenedor paneles">
+      <div class="contenedor">
+        <div class="paneles">
         {
           privacidad && (
             <div class="panel">
@@ -267,6 +267,7 @@ const videojuego = {
             </div>
           )
         }
+        </div>
       </div>
     </section>
   </div>

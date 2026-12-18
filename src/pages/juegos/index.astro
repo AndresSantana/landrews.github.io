@@ -1,7 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Migas from '../../components/Migas.astro';
-import Orbitas from '../../components/Orbitas.astro';
 import Icono from '../../components/Icono.astro';
 import TarjetaJuego from '../../components/TarjetaJuego.astro';
 import { sitio, urlApoyo } from '../../config';
@@ -41,8 +40,7 @@ const coleccion = {
   migasPropias
   jsonLd={[coleccion]}
 >
-  <section class="con-orbitas" aria-labelledby="titulo-juegos">
-    <Orbitas class="orbitas" />
+  <section class="franja" aria-labelledby="titulo-juegos">
     <div class="contenedor encabezado-pagina">
       <Migas migas={migas} />
       <p class="etiqueta">{sitio.nombre}</p>
