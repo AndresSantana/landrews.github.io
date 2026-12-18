@@ -15,7 +15,7 @@ Este repositorio es la única fuente del sitio: aquí se editan las páginas, lo
 npm install
 npm run dev        # servidor local en http://localhost:4321
 npm run validar    # compila y corre las revisiones del pipeline (sin Lighthouse)
-npm run lighthouse # Lighthouse sobre dist/, mínimo 95 en las cuatro categorías
+npm run lighthouse # Lighthouse sobre dist/: 3 corridas por página, la mejor debe dar 95 o más en las cuatro categorías
 ```
 
 ## Añadir un proyecto al portafolio
