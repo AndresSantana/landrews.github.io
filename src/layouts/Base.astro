@@ -1,0 +1,70 @@
+---
+import '../styles/global.css';
+import { Font } from 'astro:assets';
+import Seo from '../components/Seo.astro';
+import Cabecera from '../components/Cabecera.astro';
+import Pie from '../components/Pie.astro';
+import Migas from '../components/Migas.astro';
+import { sitio } from '../config';
+import { grafoBase, migasJsonLd, serializar, type Miga, type NodoJsonLd } from '../lib/jsonld';
+import { juegosOrdenados, temasCss } from '../lib/juegos';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  ruta: string;
+  imagenOg?: string;
+  tipoOg?: 'website' | 'article' | 'profile';
+  /** Nodos JSON-LD propios de la página, además del grafo base. */
+  jsonLd?: NodoJsonLd[];
+  /** Migas de pan desde Inicio hasta la página actual. */
+  migas?: Miga[];
+  /** La página dibuja sus propias migas (por ejemplo, dentro de su encabezado). */
+  migasPropias?: boolean;
+  indexar?: boolean;
+}
+
+const {
+  titulo,
+  descripcion,
+  ruta,
+  imagenOg,
+  tipoOg,
+  jsonLd = [],
+  migas,
+  migasPropias = false,
+  indexar = true,
+} = Astro.props;
+const grafo = [...grafoBase(), ...(migas ? [migasJsonLd(migas)] : []), ...jsonLd];
+// Colores propios de cada juego (campo `tema` de su Markdown).
+const temas = temasCss(await juegosOrdenados());
+---
+
+<!doctype html>
+<html lang={sitio.idioma}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#08090c" />
+    <Font cssVariable="--font-geist" preload />
+    <Font cssVariable="--font-geist-mono" />
+    <Seo titulo={titulo} descripcion={descripcion} ruta={ruta} imagen={imagenOg} tipo={tipoOg} indexar={indexar} />
+    <script type="application/ld+json" set:html={serializar(grafo)} />
+    {temas && <Fragment set:html={`<style>${temas}</style>`} />}
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <Cabecera ruta={ruta} />
+    <main id="contenido">
+      {
+        migas && !migasPropias && (
+          <div class="contenedor">
+            <Migas migas={migas} />
+          </div>
+        )
+      }
+      <slot />
+    </main>
+    <Pie />
+  </body>
+</html>

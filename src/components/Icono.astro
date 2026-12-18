@@ -1,0 +1,25 @@
+---
+// Íconos de línea propios. Decorativos: siempre van junto a un texto.
+import { trazos, type NombreIcono } from '../lib/iconos';
+
+export type { NombreIcono };
+
+interface Props {
+  nombre: NombreIcono;
+  class?: string;
+}
+
+const { nombre, class: clase } = Astro.props;
+---
+<svg
+  class={clase}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+  set:html={trazos[nombre]}
+/>

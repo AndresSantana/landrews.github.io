@@ -1,0 +1,32 @@
+---
+// Banda de un juego con sus colores, para la portada y /juegos/.
+import { Image } from 'astro:assets';
+import Orbitas from './Orbitas.astro';
+import Icono from './Icono.astro';
+import { estados, rutaJuego, sistemas, type Juego } from '../lib/juegos';
+
+interface Props {
+  juego: Juego;
+  nivel?: 'h2' | 'h3';
+}
+
+const { juego, nivel = 'h3' } = Astro.props;
+const { titulo, resumen, categoria, icono } = juego.data;
+const estado = estados[juego.data.juego.estado];
+const Titulo = nivel;
+---
+
+<article class={`banda-juego tema-${juego.id}`}>
+  <Orbitas class="banda-juego__anillos" satelites={false} />
+  {icono && <Image src={icono} alt="" width={120} height={120} densities={[1, 2]} />}
+  <div>
+    <p class="etiqueta">{estado ? `${categoria} · ${estado}` : categoria}</p>
+    <Titulo>{titulo}</Titulo>
+    <p>{resumen}</p>
+    <p class="juego-tarjeta__plataformas">{sistemas(juego).join(' · ')}</p>
+  </div>
+  <a class="boton boton--juego" href={rutaJuego(juego)}>
+    Conocer {titulo}
+    <Icono nombre="flecha" />
+  </a>
+</article>

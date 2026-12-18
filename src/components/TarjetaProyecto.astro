@@ -1,0 +1,111 @@
+---
+import { Image } from 'astro:assets';
+import Icono from './Icono.astro';
+import { enlaceDe, periodo, rutaDe, simboloDe, type Proyecto } from '../lib/proyectos';
+
+interface Props {
+  proyecto: Proyecto;
+  /** Nivel del título según la sección donde aparece. */
+  nivel?: 'h2' | 'h3';
+  /** Ocupa todo el ancho de la rejilla, con la imagen a un lado. */
+  ancho?: boolean;
+  /** Primera imagen visible de la página: se carga sin esperar. */
+  prioridad?: boolean;
+}
+const { proyecto, nivel = 'h3', ancho = false, prioridad = false } = Astro.props;
+const { titulo, resumen, categoria, stack, enlaces, icono, portada, tono } = proyecto.data;
+const ruta = rutaDe(proyecto);
+const enlacePrincipal = enlaceDe(proyecto);
+const Titulo = nivel;
+
+const simbolo = simboloDe(proyecto);
+---
+
+<article id={proyecto.id} class:list={['proyecto', { 'proyecto--ancho': ancho }]}>
+  <div class="proyecto__portada">
+    {
+      portada ? (
+        <Image
+          src={portada}
+          alt={`Captura de ${titulo}`}
+          widths={[480, 760, 1120]}
+          sizes={ancho ? '(max-width: 52rem) 100vw, 640px' : '(max-width: 52rem) 100vw, 560px'}
+          loading={prioridad ? 'eager' : 'lazy'}
+        />
+      ) : icono ? (
+        <div class:list={["proyecto__icono-app", proyecto.data.juego && `tema-${proyecto.id}`]}>
+          <Image src={icono} alt="" width={104} height={104} densities={[1, 2]} />
+        </div>
+      ) : (
+        <div class:list={["portada-generada", tono && `tono-${tono}`]}>
+          <div>
+            <span class="portada-generada__icono">
+              <Icono nombre={simbolo} />
+            </span>
+            <span class="portada-generada__nombre" aria-hidden="true">
+              {proyecto.id}
+            </span>
+          </div>
+        </div>
+      )
+    }
+  </div>
+  <div class="proyecto__cuerpo">
+    <p class="proyecto__meta">
+      <span>{categoria}</span>
+      <span>{periodo(proyecto)}</span>
+    </p>
+    <Titulo class="proyecto__titulo">
+      {enlacePrincipal ? <a href={enlacePrincipal}>{titulo}</a> : titulo}
+    </Titulo>
+    <p class="proyecto__resumen">{resumen}</p>
+    {
+      stack.length > 0 && (
+        <ul class="chips" aria-label="Tecnologías">
+          {stack.map((t) => (
+            <li>{t}</li>
+          ))}
+        </ul>
+      )
+    }
+    {
+      (ruta || enlaces.sitio || enlaces.tienda || enlaces.repo) && (
+        <ul class="proyecto__enlaces">
+          {ruta && (
+            <li>
+              <a class="enlace-flecha" href={ruta}>
+                {proyecto.data.juego ? 'Ver juego' : proyecto.data.casoDeEstudio ? 'Caso de estudio' : 'Ver página'}
+                <span class="visualmente-oculto"> de {titulo}</span>
+                <Icono nombre="flecha" />
+              </a>
+            </li>
+          )}
+          {enlaces.sitio && (
+            <li>
+              <a class="enlace-flecha" href={enlaces.sitio}>
+                Sitio en línea<span class="visualmente-oculto"> de {titulo}</span>
+                <Icono nombre="externo" />
+              </a>
+            </li>
+          )}
+          {enlaces.tienda && (
+            <li>
+              <a class="enlace-flecha" href={enlaces.tienda}>
+                Google Play<span class="visualmente-oculto">: {titulo}</span>
+                <Icono nombre="externo" />
+              </a>
+            </li>
+          )}
+          {enlaces.repo && (
+            <li>
+              <a class="enlace-flecha" href={enlaces.repo}>
+                Código<span class="visualmente-oculto"> de {titulo}</span>
+                <Icono nombre="externo" />
+              </a>
+            </li>
+          )}
+        </ul>
+      )
+    }
+  </div>
+</article>

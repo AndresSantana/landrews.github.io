@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro';
+import TarjetaProyecto from '../../components/TarjetaProyecto.astro';
+import Orbitas from '../../components/Orbitas.astro';
+import Migas from '../../components/Migas.astro';
+import { proyectosOrdenados, rutaDe } from '../../lib/proyectos';
+import { ids, urlAbsoluta, type Miga } from '../../lib/jsonld';
+
+const proyectos = await proyectosOrdenados();
+const ruta = '/proyectos/';
+const migas: Miga[] = [
+  { nombre: 'Inicio', ruta: '/' },
+  { nombre: 'Proyectos', ruta },
+];
+const anios = proyectos.map((p) => p.data.anio);
+const tecnologias = new Set(proyectos.flatMap((p) => p.data.stack));
+
+const coleccion = {
+  '@type': 'CollectionPage',
+  '@id': `${urlAbsoluta(ruta)}#pagina`,
+  url: urlAbsoluta(ruta),
+  name: 'Proyectos de landrews',
+  isPartOf: { '@id': ids.sitio },
+  author: { '@id': ids.persona },
+  hasPart: proyectos.map((p) => ({
+    '@type': 'CreativeWork',
+    name: p.data.titulo,
+    description: p.data.resumen,
+    dateCreated: String(p.data.anio),
+    creator: { '@id': ids.persona },
+    ...(rutaDe(p) ? { url: urlAbsoluta(rutaDe(p)!) } : {}),
+  })),
+};
+---
+
+<Base
+  titulo="Proyectos y casos de estudio"
+  descripcion="Sistemas web en .NET y SQL Server, apps y los juegos de landrews, del más reciente al más antiguo."
+  ruta={ruta}
+  imagenOg="/og/proyectos.png"
+  migas={migas}
+  migasPropias
+  jsonLd={[coleccion]}
+>
+  <section class="con-orbitas" aria-labelledby="titulo-proyectos">
+    <Orbitas class="orbitas" />
+    <div class="contenedor encabezado-pagina">
+      <Migas migas={migas} />
+      <p class="etiqueta">Portafolio</p>
+      <h1 id="titulo-proyectos">Proyectos</h1>
+      <p class="entrada">
+        Sistemas web, apps y mis propios juegos, del más reciente al más antiguo.
+      </p>
+      <ul class="encabezado-pagina__datos">
+        <li>{proyectos.length} proyectos</li>
+        <li>{Math.min(...anios)} – {new Date().getFullYear()}</li>
+        <li>{tecnologias.size} tecnologías</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="contenedor relleno-final" aria-label="Lista de proyectos">
+    <div class="rejilla">
+      {proyectos.map((p, i) => <TarjetaProyecto proyecto={p} nivel="h2" prioridad={i < 2} />)}
+    </div>
+  </section>
+</Base>

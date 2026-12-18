@@ -1,0 +1,79 @@
+---
+import Base from '../../layouts/Base.astro';
+import Migas from '../../components/Migas.astro';
+import Orbitas from '../../components/Orbitas.astro';
+import Icono from '../../components/Icono.astro';
+import TarjetaJuego from '../../components/TarjetaJuego.astro';
+import { sitio, urlApoyo } from '../../config';
+import { ids, urlAbsoluta, type Miga } from '../../lib/jsonld';
+import { juegosOrdenados, rutaJuego, sistemas } from '../../lib/juegos';
+
+const juegos = await juegosOrdenados();
+const ruta = '/juegos/';
+const migas: Miga[] = [
+  { nombre: 'Inicio', ruta: '/' },
+  { nombre: 'Juegos', ruta },
+];
+const todosLosSistemas = [...new Set(juegos.flatMap(sistemas))];
+
+const coleccion = {
+  '@type': 'CollectionPage',
+  '@id': `${urlAbsoluta(ruta)}#pagina`,
+  url: urlAbsoluta(ruta),
+  name: `Juegos de ${sitio.nombre}`,
+  isPartOf: { '@id': ids.sitio },
+  publisher: { '@id': ids.organizacion },
+  hasPart: juegos.map((j) => ({
+    '@type': 'VideoGame',
+    name: j.data.titulo,
+    description: j.data.resumen,
+    url: urlAbsoluta(rutaJuego(j)),
+  })),
+};
+---
+
+<Base
+  titulo="Juegos para celular, PC y navegador"
+  descripcion={`Los juegos de ${sitio.nombre}: diseñados, programados y publicados de forma independiente para celular, computadora y navegador.`}
+  ruta={ruta}
+  imagenOg="/og/juegos.png"
+  migas={migas}
+  migasPropias
+  jsonLd={[coleccion]}
+>
+  <section class="con-orbitas" aria-labelledby="titulo-juegos">
+    <Orbitas class="orbitas" />
+    <div class="contenedor encabezado-pagina">
+      <Migas migas={migas} />
+      <p class="etiqueta">{sitio.nombre}</p>
+      <h1 id="titulo-juegos">Juegos</h1>
+      <p class="entrada">
+        Juegos independientes que diseño, programo y publico con el nombre {sitio.nombre}.
+      </p>
+      <ul class="encabezado-pagina__datos">
+        <li>{juegos.length === 1 ? '1 juego' : `${juegos.length} juegos`}</li>
+        <li>{todosLosSistemas.join(' · ')}</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="contenedor lista-juegos relleno-final">
+    {juegos.map((j) => <TarjetaJuego juego={j} nivel="h2" />)}
+
+    {
+      urlApoyo && (
+        <div class="llamada llamada--apoyo">
+          <p class="etiqueta">Apoyo</p>
+          <h2>¿Te gustan estos juegos?</h2>
+          <p>Los hago por mi cuenta, de la idea a la tienda. Un café ayuda a terminar el siguiente.</p>
+          <div class="acciones">
+            <a class="boton boton--cafe" href={urlApoyo}>
+              <Icono nombre="cafe" />
+              Invítame un café
+            </a>
+          </div>
+        </div>
+      )
+    }
+  </div>
+</Base>

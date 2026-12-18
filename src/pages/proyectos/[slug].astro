@@ -1,0 +1,108 @@
+---
+// Caso de estudio. Solo se genera para proyectos con `casoDeEstudio: true`
+// y el texto escrito en el cuerpo del Markdown (fase 2).
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Migas from '../../components/Migas.astro';
+import Orbitas from '../../components/Orbitas.astro';
+import { periodo, type Proyecto } from '../../lib/proyectos';
+import { ids, urlAbsoluta, type Miga } from '../../lib/jsonld';
+
+export const getStaticPaths = (async () => {
+  const proyectos = await getCollection('proyectos', (p) => p.data.casoDeEstudio);
+  return proyectos.map((proyecto) => ({ params: { slug: proyecto.id }, props: { proyecto } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  proyecto: Proyecto;
+}
+
+const { proyecto } = Astro.props;
+const { titulo, resumen, categoria, rol, stack, enlaces, descripcionSeo, portada } = proyecto.data;
+const { Content } = await render(proyecto);
+const ruta = `/proyectos/${proyecto.id}/`;
+const migas: Miga[] = [
+  { nombre: 'Inicio', ruta: '/' },
+  { nombre: 'Proyectos', ruta: '/proyectos/' },
+  { nombre: titulo, ruta },
+];
+
+const obra = {
+  '@type': 'CreativeWork',
+  '@id': `${urlAbsoluta(ruta)}#caso`,
+  name: titulo,
+  description: resumen,
+  url: urlAbsoluta(ruta),
+  dateCreated: String(proyecto.data.anio),
+  author: { '@id': ids.persona },
+  keywords: stack.join(', '),
+  inLanguage: 'es-MX',
+};
+---
+
+<Base
+  titulo={`${titulo}: caso de estudio`}
+  descripcion={descripcionSeo ?? resumen}
+  ruta={ruta}
+  imagenOg={`/og/${proyecto.id}.png`}
+  tipoOg="article"
+  migas={migas}
+  migasPropias
+  jsonLd={[obra]}
+>
+  <article>
+    <header class="con-orbitas">
+      <Orbitas class="orbitas" />
+      <div class="contenedor encabezado-pagina">
+        <Migas migas={migas} />
+        <p class="etiqueta">{categoria} · {periodo(proyecto)}</p>
+        <h1>{titulo}</h1>
+        <p class="entrada">{resumen}</p>
+        <dl class="lista-datos">
+          {
+            rol && (
+              <div>
+                <dt>Mi papel</dt>
+                <dd>{rol}</dd>
+              </div>
+            )
+          }
+          {
+            stack.length > 0 && (
+              <div>
+                <dt>Tecnologías</dt>
+                <dd>{stack.join(', ')}</dd>
+              </div>
+            )
+          }
+          {
+            (enlaces.sitio || enlaces.repo) && (
+              <div>
+                <dt>Enlaces</dt>
+                <dd>
+                  {enlaces.sitio && <a href={enlaces.sitio}>Sitio en línea</a>}
+                  {enlaces.sitio && enlaces.repo && ' · '}
+                  {enlaces.repo && <a href={enlaces.repo}>Código</a>}
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+      </div>
+    </header>
+    <div class="contenedor relleno-final">
+      {
+        portada && (
+          <div class="proyecto__portada caso__portada">
+            <Image src={portada} alt={`Captura de ${titulo}`} widths={[760, 1120, 1440]} sizes="(max-width: 72rem) 100vw, 1100px" />
+          </div>
+        )
+      }
+      <div class="prosa">
+        <Content />
+      </div>
+    </div>
+  </article>
+</Base>

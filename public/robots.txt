@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://landrews.com.mx/sitemap-index.xml

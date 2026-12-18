@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Orbitas from '../components/Orbitas.astro';
+import Icono from '../components/Icono.astro';
+---
+
+<Base
+  titulo="Página no encontrada"
+  descripcion="La dirección que buscas no existe en landrews.com.mx. Desde aquí puedes volver a la portada o ver los proyectos."
+  ruta="/404/"
+  indexar={false}
+>
+  <section class="con-orbitas" aria-labelledby="titulo-404">
+    <Orbitas class="orbitas" />
+    <div class="contenedor error">
+      <p class="error__codigo" aria-hidden="true">404</p>
+      <h1 id="titulo-404">Esta página salió de órbita.</h1>
+      <p class="entrada">La dirección no existe o cambió de lugar.</p>
+      <div class="acciones">
+        <a class="boton boton--primario" href="/">
+          Ir a la portada
+          <Icono nombre="flecha" />
+        </a>
+        <a class="boton boton--secundario" href="/proyectos/">Ver proyectos</a>
+      </div>
+    </div>
+  </section>
+</Base>
