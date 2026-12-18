@@ -1,0 +1,43 @@
+---
+import { disponibleParaProyectos, persona, sitio } from '../config';
+import Logo from './Logo.astro';
+
+interface Props {
+  ruta: string;
+}
+const { ruta } = Astro.props;
+
+const enlaces = [
+  { href: '/proyectos/', texto: 'Proyectos' },
+  { href: '/juegos/', texto: 'Juegos' },
+  { href: '/sobre-mi/', texto: 'Sobre mí' },
+  ...(disponibleParaProyectos ? [{ href: '/servicios/', texto: 'Servicios' }] : []),
+];
+
+const accion = disponibleParaProyectos
+  ? { href: '/contacto/', texto: 'Contacto' }
+  : { href: persona.perfiles.linkedin, texto: 'LinkedIn' };
+---
+
+<header class="cabecera">
+  <div class="contenedor cabecera__fila">
+    <a class="marca" href="/">
+      <Logo />
+      <span>{sitio.nombre}</span>
+    </a>
+    <nav aria-label="Principal">
+      <ul class="menu">
+        {
+          enlaces.map((e) => (
+            <li>
+              <a href={e.href} aria-current={e.href === ruta ? 'page' : undefined}>
+                {e.texto}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <a class="boton boton--secundario boton--chico cabecera__accion" href={accion.href}>{accion.texto}</a>
+  </div>
+</header>

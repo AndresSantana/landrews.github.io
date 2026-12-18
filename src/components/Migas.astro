@@ -1,0 +1,24 @@
+---
+import type { Miga } from '../lib/jsonld';
+
+interface Props {
+  migas: Miga[];
+}
+const { migas } = Astro.props;
+---
+
+<nav class="migas" aria-label="Migas de pan">
+  <ol>
+    {
+      migas.map((miga, i) =>
+        i === migas.length - 1 ? (
+          <li aria-current="page">{miga.nombre}</li>
+        ) : (
+          <li>
+            <a href={miga.ruta}>{miga.nombre}</a>
+          </li>
+        ),
+      )
+    }
+  </ol>
+</nav>

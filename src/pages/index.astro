@@ -1,0 +1,218 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import TarjetaProyecto from '../components/TarjetaProyecto.astro';
+import TarjetaJuego from '../components/TarjetaJuego.astro';
+import Orbitas from '../components/Orbitas.astro';
+import Icono, { type NombreIcono } from '../components/Icono.astro';
+import { disponibleParaProyectos, persona, sitio } from '../config';
+import { destinoDe, periodo, proyectosOrdenados, simboloDe } from '../lib/proyectos';
+import { juegosOrdenados } from '../lib/juegos';
+
+const proyectos = await proyectosOrdenados();
+const destacados = proyectos.filter((p) => p.data.destacado);
+const juegos = await juegosOrdenados();
+// Lo más reciente, a la vista desde la primera pantalla.
+const recientes = proyectos.slice(0, 4);
+const primerAnio = Math.min(...proyectos.map((p) => p.data.anio));
+
+const herramientas: { icono: NombreIcono; titulo: string; texto: string; etiquetas: string[] }[] = [
+  {
+    icono: 'codigo',
+    titulo: 'Desarrollo web',
+    texto: 'Sistemas a la medida, del modelo de datos a la interfaz.',
+    etiquetas: ['C#', '.NET', 'ASP.NET'],
+  },
+  {
+    icono: 'datos',
+    titulo: 'Bases de datos',
+    texto: 'Diseño de tablas, consultas y búsqueda de texto.',
+    etiquetas: ['SQL Server', 'MySQL', 'Elasticsearch'],
+  },
+  {
+    icono: 'pipeline',
+    titulo: 'Automatización',
+    texto: 'Compilación, pruebas y publicación sin pasos manuales.',
+    etiquetas: ['CI/CD', 'GitHub Actions', 'Linux'],
+  },
+];
+---
+
+<Base
+  titulo={`${persona.nombre}, desarrollador .NET`}
+  descripcion={`Portafolio de ${persona.nombre}, desarrollador de software en la ${persona.ciudad}: sistemas web en .NET, apps y juegos para celular, PC y navegador.`}
+  ruta="/"
+  imagenOg="/og/inicio.png"
+>
+  <section class="con-orbitas" aria-labelledby="titulo-portada">
+    <Orbitas class="orbitas" />
+    <div class="contenedor portada">
+      <div class="portada__rejilla">
+        <div>
+          {
+            disponibleParaProyectos ? (
+              <p class="estado estado--disponible">
+                <span class="estado__punto" />
+                Disponible para proyectos
+              </p>
+            ) : (
+              <p class="estado">
+                <span class="estado__punto" />
+                {persona.puesto} · {persona.ciudad}
+              </p>
+            )
+          }
+          <h1 id="titulo-portada" class="titular">{persona.nombre}</h1>
+          <p class="bajada">Construyo sistemas web y videojuegos.</p>
+          <p class="entrada">
+            Desarrollo software desde {primerAnio}. Aquí está mi trabajo: proyectos para clientes, proyectos propios y
+            los juegos que publico como <strong>landrews</strong>.
+          </p>
+          <div class="acciones">
+            <a class="boton boton--primario" href="/proyectos/">
+              Ver mi trabajo
+              <Icono nombre="flecha" />
+            </a>
+            <a class="boton boton--secundario" href={disponibleParaProyectos ? '/contacto/' : `mailto:${sitio.correo}`}>
+              <Icono nombre="correo" />
+              Escríbeme
+            </a>
+          </div>
+        </div>
+
+        <aside class="vitrina" aria-labelledby="titulo-recientes">
+          <div class="vitrina__encabezado">
+            <h2 id="titulo-recientes">Trabajo reciente</h2>
+            <span>{primerAnio} – hoy</span>
+          </div>
+          <ul class="vitrina__lista">
+            {
+              recientes.map((p) => (
+                <li>
+                  <a href={destinoDe(p)}>
+                    {p.data.icono ? (
+                      <Image class="vitrina__miniatura" src={p.data.icono} alt="" width={48} height={48} densities={[1, 2]} />
+                    ) : (
+                      <span class:list={['vitrina__miniatura', p.data.tono && `tono-${p.data.tono}`]}>
+                        <Icono nombre={simboloDe(p)} />
+                      </span>
+                    )}
+                    <span>
+                      <strong>{p.data.titulo}</strong>
+                      <span>
+                        {p.data.categoria} · {periodo(p)}
+                      </span>
+                    </span>
+                    <Icono nombre={destinoDe(p).startsWith('/') ? 'flecha' : 'externo'} />
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <a class="vitrina__pie" href="/proyectos/">
+            Ver los {proyectos.length} proyectos
+            <Icono nombre="flecha" />
+          </a>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion" aria-labelledby="titulo-destacados">
+    <div class="contenedor">
+      <div class="seccion__encabezado">
+        <div>
+          <p class="etiqueta">Portafolio</p>
+          <h2 id="titulo-destacados">Trabajo seleccionado</h2>
+        </div>
+        <a class="enlace-flecha" href="/proyectos/">
+          Todos los proyectos
+          <Icono nombre="flecha" />
+        </a>
+      </div>
+      <div class="rejilla">
+        {destacados.map((p, i) => <TarjetaProyecto proyecto={p} ancho={i === 0} />)}
+      </div>
+    </div>
+  </section>
+
+  {
+    juegos.length > 0 && (
+      <section class="seccion seccion--alt" id="juegos" aria-labelledby="titulo-juegos">
+        <div class="contenedor">
+          <div class="seccion__encabezado">
+            <div>
+              <p class="etiqueta">landrews</p>
+              <h2 id="titulo-juegos">Mis juegos</h2>
+              <p>Proyectos independientes, de la idea a la tienda.</p>
+            </div>
+            {juegos.length > 1 && (
+              <a class="enlace-flecha" href="/juegos/">
+                Todos los juegos
+                <Icono nombre="flecha" />
+              </a>
+            )}
+          </div>
+          <div class="lista-juegos">
+            {juegos.slice(0, 2).map((j) => (
+              <TarjetaJuego juego={j} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="seccion" aria-labelledby="titulo-herramientas">
+    <div class="contenedor">
+      <div class="seccion__encabezado">
+        <div>
+          <p class="etiqueta">Herramientas</p>
+          <h2 id="titulo-herramientas">Con qué trabajo</h2>
+        </div>
+        <a class="enlace-flecha" href="/sobre-mi/">
+          Más sobre mí
+          <Icono nombre="flecha" />
+        </a>
+      </div>
+      <ul class="especialidades">
+        {
+          herramientas.map((h) => (
+            <li class="especialidad">
+              <span class="especialidad__icono">
+                <Icono nombre={h.icono} />
+              </span>
+              <h3>{h.titulo}</h3>
+              <p>{h.texto}</p>
+              <ul class="chips" aria-label={`Tecnologías de ${h.titulo}`}>
+                {h.etiquetas.map((t) => (
+                  <li>{t}</li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="seccion seccion--alt" aria-labelledby="titulo-contacto">
+    <div class="contenedor">
+      <div class="llamada">
+        <p class="etiqueta">Contacto</p>
+        <h2 id="titulo-contacto">¿Hablamos?</h2>
+        <p>Escríbeme sobre un proyecto, una vacante o cualquier cosa que veas en este sitio.</p>
+        <div class="acciones">
+          <a class="boton boton--primario" href={`mailto:${sitio.correo}`}>
+            <Icono nombre="correo" />
+            {sitio.correo}
+          </a>
+          <a class="boton boton--secundario" href={persona.perfiles.linkedin} rel="me">
+            LinkedIn
+            <Icono nombre="externo" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

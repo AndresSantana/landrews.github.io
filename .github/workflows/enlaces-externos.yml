@@ -1,0 +1,36 @@
+# Una vez por semana revisa que los enlaces a otros sitios sigan vivos.
+# No bloquea publicaciones: si algo falla, GitHub avisa por correo.
+name: Enlaces externos
+
+on:
+  schedule:
+    - cron: '0 14 * * 1' # lunes 8:00 en la Ciudad de México
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  revisar:
+    name: Revisar enlaces externos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      # LinkedIn (999) y Buy Me a Coffee (403) rechazan cualquier revisión automática, así que se omiten.
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress
+            --root-dir ${{ github.workspace }}/dist
+            --exclude linkedin\.com
+            --exclude buymeacoffee\.com
+            'dist/**/*.html'

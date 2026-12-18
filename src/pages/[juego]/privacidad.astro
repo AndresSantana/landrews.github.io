@@ -1,0 +1,70 @@
+---
+// Política de privacidad de un juego: src/content/privacidad/<juego>.md → /<juego>/privacidad/
+// Es la URL que se registra en Google Play Console o App Store Connect.
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Migas from '../../components/Migas.astro';
+import { sitio } from '../../config';
+import { juegosOrdenados, politicasEscritas, rutaJuego, type Juego } from '../../lib/juegos';
+import type { Miga } from '../../lib/jsonld';
+
+export const getStaticPaths = (async () => {
+  if (politicasEscritas().length === 0) return [];
+  const juegos = await juegosOrdenados();
+  const politicas = await getCollection('privacidad');
+  return politicas.map((politica) => {
+    const juego = juegos.find((j) => j.id === politica.id);
+    if (!juego) throw new Error(`src/content/privacidad/${politica.id}.md no corresponde a ningún juego.`);
+    if (juego.data.juego.privacidad) {
+      throw new Error(`${politica.id}: tiene \`privacidad:\` en su Markdown y además una política en src/content/privacidad/.`);
+    }
+    return { params: { juego: juego.id }, props: { juego, politica } };
+  });
+}) satisfies GetStaticPaths;
+
+interface Props {
+  juego: Juego;
+  politica: CollectionEntry<'privacidad'>;
+}
+
+const { juego, politica } = Astro.props;
+const { titulo } = juego.data;
+const { Content } = await render(politica);
+const ruta = `${rutaJuego(juego)}privacidad/`;
+const migas: Miga[] = [
+  { nombre: 'Inicio', ruta: '/' },
+  { nombre: 'Juegos', ruta: '/juegos/' },
+  { nombre: titulo, ruta: rutaJuego(juego) },
+  { nombre: 'Privacidad', ruta },
+];
+const fecha = politica.data.actualizada.toLocaleDateString('es-MX', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<Base
+  titulo={`Política de privacidad de ${titulo}`}
+  descripcion={`Qué datos usa ${titulo}, quién los recibe y cómo puedes controlarlos. Política de privacidad del juego de ${sitio.nombre}.`}
+  ruta={ruta}
+  migas={migas}
+  migasPropias
+>
+  <div class="contenedor encabezado-pagina">
+    <Migas migas={migas} />
+    <p class="etiqueta">{titulo}</p>
+    <h1>Política de privacidad</h1>
+    <p class="entrada">
+      Actualizada el <time datetime={politica.data.actualizada.toISOString().slice(0, 10)}>{fecha}</time>.
+    </p>
+  </div>
+  <div class="contenedor prosa relleno-final">
+    <Content />
+    <p>
+      Dudas sobre esta política: <a href={`mailto:${sitio.correo}`}>{sitio.correo}</a>
+    </p>
+  </div>
+</Base>

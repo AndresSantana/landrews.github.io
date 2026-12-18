@@ -1,0 +1,55 @@
+---
+import { persona, sitio, urlApoyo } from '../config';
+import Icono from './Icono.astro';
+import Logo from './Logo.astro';
+const anio = new Date().getFullYear();
+---
+
+<footer class="pie">
+  <div class="contenedor pie__rejilla">
+    <div class="pie__marca">
+      <a class="marca" href="/">
+        <Logo />
+        <span>{sitio.nombre}</span>
+      </a>
+      <p>
+        Portafolio y juegos de {persona.nombre}, desarrollador de software en la {persona.ciudad}.
+      </p>
+    </div>
+    <div>
+      <h2>Sitio</h2>
+      <ul>
+        <li><a href="/proyectos/">Proyectos</a></li>
+        <li><a href="/juegos/">Juegos</a></li>
+        <li><a href="/sobre-mi/">Sobre mí</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Perfiles</h2>
+      <ul>
+        <li><a href={persona.perfiles.linkedin} rel="me">LinkedIn</a></li>
+        <li><a href={persona.perfiles.github} rel="me">GitHub</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Contacto</h2>
+      <ul>
+        <li><a href={`mailto:${sitio.correo}`}>{sitio.correo}</a></li>
+        {
+          urlApoyo && (
+            <li>
+              <a class="pie__apoyo" href={urlApoyo}>
+                <Icono nombre="cafe" />
+                Invítame un café
+              </a>
+            </li>
+          )
+        }
+      </ul>
+    </div>
+  </div>
+  <div class="contenedor pie__base">
+    <p>© {anio} {sitio.nombre} · {persona.nombre}</p>
+    <p>Hecho con Astro. <a href={sitio.repo}>Código abierto en GitHub</a>.</p>
+  </div>
+</footer>

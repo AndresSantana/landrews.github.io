@@ -1,0 +1,2 @@
+# Versiones web de los juegos: las exporta el motor (Godot, Unity...), no la plantilla del sitio.
+dist/*/jugar/
